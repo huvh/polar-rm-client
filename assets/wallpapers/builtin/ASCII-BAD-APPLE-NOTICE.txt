@@ -1,0 +1,16 @@
+ASCII Bad Apple startup wallpaper
+Source: https://github.com/Chion82/ASCII_bad_apple
+Pinned commit: e15402689a94cb6d3ea08b56bff535e14beae47a
+Input: play.txt, SHA-256 c1f5c8440736070454575090a38335e3c00def0aa0eed92b9bba4cde0528246f
+
+POLAR's offline converter renders all 2181 original 100x30 text frames at
+10 frames/second, including the original period-to-space substitution.
+The H.264 video has no audio. Runtime needs neither upstream Python scripts,
+mplayer, a source checkout nor a network connection. Fonts are rasterized,
+not embedded. Conversion metadata and output hashes are in the adjacent
+ascii-bad-apple.manifest.json; the converter is tools/build_ascii_bad_apple_wallpaper.py.
+
+Artwork/music rights remain with their respective owners. The upstream
+repository contains no LICENSE at the pinned commit. Attribution and public
+availability do not imply redistribution permission. This local adaptation
+does not assert a grant to redistribute the artwork or the source video.

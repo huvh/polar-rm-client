@@ -1,5 +1,14 @@
 # 第三方实现参考
 
+## ASCII Bad Apple 开屏壁纸
+
+- 来源为 `https://github.com/Chion82/ASCII_bad_apple`，固定提交 `e15402689a94cb6d3ea08b56bff535e14beae47a`。
+  本地离线转换其 `play.txt` 的全部 2181 帧，保留 100×30 字符网格、10 Hz 时间线和句点替换为空格的播放行为。
+- `assets/wallpapers/builtin/ascii-bad-apple.mp4` 为无声 H.264 适配，配套静态缩略图、源与输出哈希及转换信息。
+  字体只在转换时栅格化，不嵌入字体文件；不执行上游脚本，不依赖 mplayer，不在运行时下载资源。
+- 上游固定提交未提供 LICENSE；保留作者归属不等于获得公开再分发授权。本次按维护者要求将适配素材纳入仓库，不声称上游额外提供了分发许可。
+  详见 `assets/wallpapers/builtin/ASCII-BAD-APPLE-NOTICE.txt`。
+
 ## 本机 Endfield 设置页适配
 
 - 按用户要求，从 `W:\yj games\Arknights Endfield` 只读提取设置页 prefab、14 张纹理、10 组原始动画及 `defaultfont_cn.ttf`，用于视频、音频、游戏、键位、准星和 HUD 六页的本地适配。20 个源分包的偏移、MD5、SHA-256 与逐对象来源保存在 `rm_client/ui/endfield/settings/assets/PROVENANCE.json`。
@@ -48,7 +57,7 @@
 ## CS2 随源素材与可选本机覆盖包
 
 - 原生顶栏字体、击杀标记、购买图标及短音效通过离线白名单导入器从用户本机 CS2 资源只读提取；不修改 Steam 安装、游戏配置或运行进程。
-- 经用户明确确认拥有公开再分发授权，已审核的 37 个图片、字体和短音效连同清单位于 `assets/cs2_ui_pack`，进入 Git 并随普通资源构建分发。清单记录 34 个运行时白名单资源和 3 个保留的离线导出变体的 SHA-256；后者不自动启用。
+- 经用户明确确认拥有公开再分发授权，已审核的图片、字体和短音效连同清单位于 `assets/cs2_ui_pack`，按普通资源构建分发。清单记录每个运行时白名单资源和保留的离线导出变体的 SHA-256；后者不自动启用。新增的 15 个默认抽象头像来自 `panorama/images/avatars/avatar_sub_01..15_psd.vtex_c`，不是 Steam 用户照片或点数商店购买记录。
 - 可选个人覆盖包仍位于 `user_data/cs2_ui_pack`，不进入 Git。有效覆盖包优先，否则使用随源包；不需要本机安装 CS2。`-Cs2UiPackPath` 仍用于发布时显式指定覆盖包，不会收集其余用户数据。
 - 这些 Valve/第三方素材并非本项目或解包工具的开源授权内容。本次分发依据用户确认的授权，不因提交而变成开源授权；原版权、商标和适用许可仍归各权利人。仅拥有本地游戏文件不等于拥有再分发权。
 - 项目原创的 RM 购买图标位于 `assets/ui/cs2_buy`。CS2 准星代码由独立实现的格式解析器处理，不复制 CS2 引擎代码。

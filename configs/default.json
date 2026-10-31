@@ -1,5 +1,5 @@
 {
-  "startup_wallpaper_revision": 1,
+  "startup_wallpaper_revision": 2,
   "version": 1,
   "gui_mode": "JelloSigma",
   "selected_category": "System",
@@ -187,7 +187,7 @@
       "keybind": "None",
       "settings": {
         "Background Mode": "VideoParallax",
-        "Wallpaper Profile": "BlackHole",
+        "Wallpaper Profile": "ASCIIBadApple",
         "Motion Quality": "Smooth60",
         "Glass Style": "LiquidGlass",
         "Glass Strength": 1.0,

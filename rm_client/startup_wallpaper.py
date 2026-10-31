@@ -14,6 +14,7 @@ from typing import Any
 
 from .backend.resource_close import release_capture
 from .thumbnail_decoder import ThumbnailDecoder
+from .wallpaper_profiles import BUILTIN_WALLPAPER_PROFILES
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter, QPainterPath, QPixmap
@@ -744,6 +745,8 @@ class StartupWallpaperManager:
         self.workspace = Path(workspace)
         self.assets_dir = Path(assets_dir) if assets_dir is not None else self.workspace / "rm_custom_client" / "assets" / "wallpapers"
         self.builtin_dir = self.assets_dir / "builtin"
+        self.ascii_bad_apple_video = self.builtin_dir / "ascii-bad-apple.mp4"
+        self.ascii_bad_apple_poster = self.builtin_dir / "ascii-bad-apple.png"
         self.black_hole_image = self.builtin_dir / "black-hole.png"
         self._black_hole_frame: VideoFrameSnapshot | None = None
         self._black_hole_load_attempted = False
@@ -804,7 +807,7 @@ class StartupWallpaperManager:
         self._transition_pixmap_key = 0
 
     def profile_names(self) -> list[str]:
-        names = ["BlackHole", "TexasMP4", "VendingMachine4K", "Default3000925581Pkg", "ParticleGrid"]
+        names = list(BUILTIN_WALLPAPER_PROFILES)
         if self.user_dir.exists():
             for path in sorted(self.user_dir.iterdir()):
                 if path.is_file() and path.suffix.lower() in PLAYABLE_EXTENSIONS:
@@ -812,6 +815,8 @@ class StartupWallpaperManager:
         return names
 
     def resolve_media_profile(self, profile: str) -> Path | None:
+        if profile == "ASCIIBadApple":
+            return self.ascii_bad_apple_video if self.ascii_bad_apple_video.exists() else None
         if profile == "BlackHole":
             return self.black_hole_image if self.black_hole_image.exists() else None
         if profile == "TexasMP4" and self.texas_video.exists():
@@ -822,6 +827,7 @@ class StartupWallpaperManager:
 
     def profile_label(self, profile: str) -> str:
         return {
+            "ASCIIBadApple": "Bad Apple · ASCII 字符动画",
             "BlackHole": "黑洞 · Event Horizon",
             "TexasMP4": "德克萨斯",
             "VendingMachine4K": "Vending Machine",
@@ -910,6 +916,12 @@ class StartupWallpaperManager:
         cached = self.thumbnail_cache.get(profile)
         if cached is not None:
             return cached
+        if profile == "ASCIIBadApple":
+            image = QImage(str(self.ascii_bad_apple_poster))
+            if not image.isNull():
+                image = image.scaledToWidth(480, Qt.TransformationMode.SmoothTransformation)
+                self.thumbnail_cache[profile] = image
+            return image
         if profile == "BlackHole":
             snapshot = self._black_hole_snapshot()
             if snapshot is not None:

@@ -1,0 +1,27 @@
+{
+  "scope": "HUD motion files use existing read-only VPK copies; avatar selection is recorded separately in cs2_ui_pack/manifest.json",
+  "files": {
+    "hudteamcounter.css": {
+      "source": "panorama/styles/hud/hudteamcounter.vcss_c",
+      "compiled_sha256": "a50e0b16a6870ae09d99f3db2f2be2ea4cb16b753219ed2223a24a1684e3907c",
+      "sha256": "ffc16817a07ebb1e7d40d4ebf60b9713d72e1354f4dc3b36f74dd6c40253e5c7"
+    },
+    "hudhealthammocenter.css": {
+      "source": "panorama/styles/hud/hudhealthammocenter.vcss_c",
+      "compiled_sha256": "1f3576771cb60015e44f74b650f4d4b814a711322d1a8af8a13b67069f724d92",
+      "sha256": "70a4ffe85dd13b31e5d036cb84a82332473c6e427c0a6c433b20735220c048ab"
+    },
+    "hudhealthammocenter.xml": {
+      "source": "panorama/layout/hud/hudhealthammocenter.vxml_c",
+      "compiled_sha256": "d5a4c8825b31431e469b728f79b9d11603eb4d6c720336bdb7c9e9d00595c089",
+      "sha256": "b70b8662d445cae14c08a5ec62e8ecdc5c383dd23d913bf2ae19288e347563f8"
+    },
+    "killcard_event.vsndevts": {
+      "source": "soundevents/game_sounds_ui.vsndevts_c",
+      "compiled_sha256": "b83fe9d339479c838b3b575cdaf9cb95875f19c4c5509d84336f73a8ee1b8c35",
+      "decoded_full_sha256": "88ecb727dfeee52e12b7923d2e5459b9a74f3091981cdad4499048eec7812fbe",
+      "selection": "UI.KillCard.1 only",
+      "sha256": "f323ffd662fba1f8f05c405f09311fa22cae0cdd072f2f52f4e15909eedf3c61"
+    }
+  }
+}

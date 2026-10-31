@@ -69,7 +69,7 @@ class QueueIntegrationTests(unittest.TestCase):
         self.assertEqual(module.get_setting("Score Metric").value, "Referee Score")
         self.assertTrue(module.get_setting("Show Health").value)
         self.assertTrue(module.get_setting("BF6 Progress").value)
-        self.assertEqual(module.get_setting("Match Scope").value, "RMUC Only")
+        self.assertEqual(module.get_setting("Match Scope").value, "All Match Modes")
 
     def test_observer_after_authoritative_apply_without_second_drain(self):
         state = NS(backend_stats={}, applied=False)

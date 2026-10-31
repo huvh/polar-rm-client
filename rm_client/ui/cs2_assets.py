@@ -20,6 +20,7 @@ from PySide6.QtGui import QColor, QFontDatabase, QGuiApplication, QImage, QImage
 from ..runtime_paths import RuntimePaths
 
 _LOG = logging.getLogger(__name__)
+AVATAR_IDS = tuple(f'avatar_{i:02}' for i in range(1, 16))
 IMAGE_IDS = frozenset({
     "dots", "skull", "skull_teammate", "alive_skull", "alive_blue", "alive_gold",
     "money", "buy_icon", "kill_mask", "kill_extra", "kill_default", "kill_headshot", "kill_blast",
@@ -28,6 +29,7 @@ IMAGE_IDS = frozenset({
     "sb_casual", "sb_camera", "sb_unmuted", "sb_ct_silhouette", "sb_menu",
     "sb_competitive", "sb_ping_4", "sb_stats", "sb_elimination",
     *(f"kill_{i}" for i in range(1, 6)),
+    *AVATAR_IDS,
 })
 SOUND_IDS = frozenset({"kill", "purchase", "cant_buy", "buy_select", "buy_hover"})
 # Event gains resolved from this installed build's game_sounds_ui table.
@@ -36,7 +38,7 @@ FONT_IDS = frozenset({"font_regular", "font_bold", "font_condensed", "font_mono"
                       "font_medium", "font_condensed_regular", "font_mono_regular"})
 SCOREBOARD_ADDON_IDS = frozenset({"sb_casual", "sb_camera", "sb_unmuted", "sb_ct_silhouette", "sb_menu",
                                  "sb_competitive", "sb_ping_4", "sb_stats", "sb_elimination",
-                                 "font_medium", "font_condensed_regular", "font_mono_regular"})
+                                 "font_medium", "font_condensed_regular", "font_mono_regular", *AVATAR_IDS})
 
 
 class Cs2Assets:
@@ -123,6 +125,10 @@ class Cs2Assets:
     def image(self, key: str) -> QImage:
         return self.images.get(key, QImage())
 
+    def avatar(self, robot_id: int) -> QImage:
+        """Stable decorative CS substitute, never a Steam player identity."""
+        return self.image(AVATAR_IDS[(robot_id-1) % len(AVATAR_IDS)])
+
     def tinted(self, key: str, color: QColor) -> QImage:
         image = self.image(key)
         if image.isNull():
@@ -173,9 +179,9 @@ class Cs2Assets:
             return
         if not any(key in self.paths for key in SOUND_IDS):
             return
-        from ..ui_audio import ReliableAudioPool
-        self._audio = ReliableAudioPool(self.root, voices_per_sound=2, fallback_voices=4)
-        self._audio.preload(self.paths[key].name for key in SOUND_IDS if key in self.paths)
+        from ..cs2_audio import Cs2CuePool
+        self._audio = Cs2CuePool(self.root)
+        self._audio.preload(self.paths[key].name for key in ('kill', *sorted(SOUND_IDS-{'kill'})) if key in self.paths)
 
     def play(self, key: str, volume: float) -> bool:
         # Preload must have occurred at application startup, not on a kill.

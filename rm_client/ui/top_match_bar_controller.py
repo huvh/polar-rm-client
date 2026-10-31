@@ -14,6 +14,7 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter
 
 from ..robot_profiles import profiles_for_match
+from ..rules import match_modes_for_season
 from ..top_match_bar import LifeState, TopMatchBarFeed
 from .top_match_bar import TopMatchBarOptions, TopMatchBarRenderer, _font
 from .fonts import draw_ui_text, elide_ui_text
@@ -70,8 +71,10 @@ class TopMatchBarController:
         module = self.owner.registry.get("TopMatchBar")
         if not module or not module.enabled:
             return False
-        scope = module.get_setting("Match Scope")
-        return (str(scope.value) == "All Match Modes" if scope is not None else False) or self.owner.state.match_mode == "RMUC7v7"
+        # Scope is retained only as a persisted identifier for old profiles.
+        # Every supported mode uses its own annual roster, including RMUL1v1.
+        state = self.owner.state
+        return state.match_mode in match_modes_for_season(getattr(state, "rules_season", 2026))
 
     def configure_rosters(self, red: Sequence[int], blue: Sequence[int], *, label: str = "ROSTER") -> None:
         """Optional host API for an explicit current-match participant roster."""
@@ -196,6 +199,29 @@ class TopMatchBarController:
         frame = self._snapshot_frame(feed, now, chinese_enabled(self.owner.registry))
         self._scoreboard_history.observe(frame, (self._context, feed._round))
         return frame
+
+    def record_combat_event(self, event, *, now: float) -> bool:
+        """Feed one already-confirmed attribution to both strip and Tab stats.
+
+        HP-zero, visual guesses and previews have no authoritative killer ID.
+        Never turn those into a frag count or a second kill/audio detector.
+        """
+        if (event.kind != 'elimination' or event.source != 'referee'
+                or event.confirmed is not True or type(event.timestamp) not in (int, float)
+                or not math.isfinite(event.timestamp) or not 0 <= now-event.timestamp <= 2.5):
+            return False
+        owner = self.owner
+        if (not owner.backend.mqtt.connected
+                or owner.backend.referee.profile_id not in {'rm2026-v1.3.1', 'rm2026-v2.0.0'}
+                or owner.state.rules_season != owner.backend.referee.year):
+            return False
+        feed = self._ensure_feed()
+        if feed.snapshot(now).phase != 'MATCH':
+            return False
+        return feed.record_confirmed_elimination(
+            event_id=f'{event.timestamp!r}:{event.killer_id}:{event.victim_id}:{event.detail}',
+            killer_id=event.killer_id, victim_id=event.victim_id,
+            confirmed=True, source='referee')
 
     def visible(self) -> bool:
         owner = self.owner

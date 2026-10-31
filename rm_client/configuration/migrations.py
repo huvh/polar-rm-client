@@ -8,6 +8,8 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from ..wallpaper_profiles import DEFAULT_WALLPAPER_PROFILE, STARTUP_WALLPAPER_REVISION
+
 
 MODE_ALIASES = {
     "Status Display": {
@@ -26,6 +28,7 @@ MODULE_MODE_ALIASES = {
     ("ClickGui", "Mode"): {"VapeUnified": "PolarUnified", "VapeMulti": "PolarMulti"},
     ("AudioFeedback", "Sound Theme"): {"Vape": "Polar UI"},
     ("Armor3DESP", "Style"): {"PolarMechanicalWire": "JelloShadow"},
+    ("TopMatchBar", "Match Scope"): {"RMUC Only": "All Match Modes"},
 }
 
 
@@ -39,13 +42,19 @@ def _settings(modules: dict[str, Any], name: str) -> dict[str, Any]:
 
 
 def _migrate_startup_wallpaper(modules: dict[str, Any], data: dict[str, Any]) -> None:
-    if data.get("startup_wallpaper_revision") == 1:
+    revision = data.get("startup_wallpaper_revision", 0)
+    if type(revision) is int and revision >= STARTUP_WALLPAPER_REVISION:
         return
     settings = _settings(modules, "StartupVisual")
-    if settings.get("Wallpaper Profile") not in {"TexasMP4", "VendingMachine4K"}:
+    profile = settings.get("Wallpaper Profile")
+    # Revision 1's default was BlackHole. Its explicit video choices, imported
+    # wallpapers and non-media backgrounds are still operator preferences.
+    legacy_default = profile == "BlackHole" or (
+        revision != 1 and profile in {"TexasMP4", "VendingMachine4K"})
+    if not legacy_default:
         return
     if settings.get("Background Mode", "VideoParallax") not in {"ParticleGrid", "PkgScene"}:
-        settings["Wallpaper Profile"] = "BlackHole"
+        settings["Wallpaper Profile"] = DEFAULT_WALLPAPER_PROFILE
 
 
 def _migrate_alliance(modules: dict[str, Any]) -> None:

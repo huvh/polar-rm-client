@@ -13,6 +13,7 @@ from typing import Iterable
 
 from .crosshair_profile import FIELDS as CROSSHAIR_FIELDS
 from .video_sources import VIDEO_SOURCE_CHOICES
+from .wallpaper_profiles import BUILTIN_WALLPAPER_PROFILES, DEFAULT_WALLPAPER_PROFILE
 from .module_settings import (
     CONTROL_BIND_OPTIONS, CONTROL_SLOT_ORDER, HUD_MODES, LEGACY_GUI_MODES,
     MODULE_LIST_STYLES, TACTICAL_MAP_STATUS_DISPLAYS, Module, ModuleRegistry,
@@ -83,7 +84,7 @@ def default_modules(choices: CatalogChoices) -> list[Module]:
             "None",
             [
                 mode_setting("Background Mode", "VideoParallax", ["PkgScene", "VideoParallax", "ParticleGrid", "Static"]),
-                mode_setting("Wallpaper Profile", "BlackHole", ["BlackHole", "TexasMP4", "VendingMachine4K", "Default3000925581Pkg", "ParticleGrid"]),
+                mode_setting("Wallpaper Profile", DEFAULT_WALLPAPER_PROFILE, list(BUILTIN_WALLPAPER_PROFILES)),
                 mode_setting("Motion Quality", "Smooth60", ["Smooth60", "Balanced30", "Source"]),
                 mode_setting("Glass Style", "LiquidGlass", ["LiquidGlass", "Legacy"]),
                 number_setting("Glass Strength", 1.00, 0.40, 1.40, 0.05),
@@ -91,7 +92,7 @@ def default_modules(choices: CatalogChoices) -> list[Module]:
                 number_setting("Background Zoom", 1.00, 1.0, 1.35, 0.01),
                 number_setting("Dim Overlay", 0.28, 0.0, 0.8, 0.01),
                 action_setting("Import Wallpaper", "导入 MP4/GIF/图片壁纸到客户端壁纸目录。"),
-                action_setting("Reset Wallpaper", "恢复默认黑洞壁纸。"),
+                action_setting("Reset Wallpaper", "恢复默认 Bad Apple ASCII 字符动画壁纸。"),
             ],
             enabled=True,
             description="启动页背景、pkg 壁纸、MP4 导入、视差和暗角管理。",
@@ -614,7 +615,7 @@ def default_modules(choices: CatalogChoices) -> list[Module]:
             "None",
             [
                 number_setting("Scale", 0.72, 0.35, 1.4, 0.05),
-                mode_setting("Match Scope", "RMUC Only", ["RMUC Only", "All Match Modes"]),
+                mode_setting("Match Scope", "All Match Modes", ["All Match Modes"]),
                 mode_setting("Roster Scope", "Match Roles", ["Match Roles", "Ground Robots", "All Roles"]),
                 mode_setting("Score Metric", "Referee Score", ["Unavailable", "Referee Score"]),
                 bool_setting("Show Scores", True),

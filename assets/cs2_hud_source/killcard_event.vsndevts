@@ -1,0 +1,73 @@
+UI.KillCard.1 = 
+	{
+		type = "csgo_mega"
+		volume = 0.6
+		pitch = 1.0
+		use_distance_volume_mapping_curve = true
+		mixgroup = "KillCard"
+		use_distance_unfiltered_stereo_mapping_curve = true
+		ducking_bypass = 0.0
+		reverb_wet = 0.0
+		delay = 0.0
+		enable_child_events = false
+		use_fadetime_volume_mapping_curve = false
+		block_matching_events = false
+		block_match_entity = false
+		block_duration = 0.0
+		block_distance = 0.0
+		vsnd_pause_with_game = false
+		reverb_source_wet = 0.0
+		distance_effect_mix = 0.0
+		occlusion_frequency_scale = 0.0
+		set_mixlayer_amount_enable = true
+		set_mixlayer_layer = "KillCardLayer"
+		distance_volume_mapping_curve = 
+		[
+			[
+				0.0, 1.0, 0.0, 0.0,
+				2.0, 3.0,
+			],
+			[
+				148.285721, 1.0, 0.0, 0.0,
+				2.0, 3.0,
+			],
+			[
+				300.0, 1.0, 0.0, 0.0,
+				2.0, 3.0,
+			],
+		]
+		time_mixlayer_amount_curve = 
+		[
+			[
+				0.0, 1.0, 0.0, 0.0,
+				2.0, 3.0,
+			],
+			[
+				0.094488, 1.0, -0.152248, -0.152248,
+				2.0, 3.0,
+			],
+			[
+				0.254593, 0.0, 0.0, 0.0,
+				2.0, 3.0,
+			],
+		]
+		soundevent_01 = 
+		[
+			"",
+		]
+		distance_unfiltered_stereo_mapping_curve = 
+		[
+			[
+				0.0, 1.0, 0.0, 0.0,
+				2.0, 3.0,
+			],
+			[
+				300.0, 1.0, 0.0, 0.0,
+				2.0, 3.0,
+			],
+		]
+		vsnd_files_track_01 = 
+		[
+			"sounds/player/kill_doof_01.vsnd",
+		]
+	}

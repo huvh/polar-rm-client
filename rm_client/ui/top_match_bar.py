@@ -1,7 +1,7 @@
 """CS-style compact match strip rendered natively with PySide6/QPainter.
 
-Original robot portraits, optionally dressed with a preloaded personal CS2 UI
-pack. No Steam access, web view, input or actuator/control dependencies.
+Source default avatars, caller-supplied portraits and an original fallback.
+No Steam access, web view, input or actuator/control dependencies.
 """
 from __future__ import annotations
 
@@ -201,17 +201,21 @@ class TopMatchBarRenderer:
             self._text_layers.move_to_end(key)
         p.drawImage(rect.adjusted(-2, -2, 2, 2), layer)
 
-    def _portrait(self, card: RobotCard, supplied: QImage | None, *, chinese: bool = False) -> tuple[QImage, QImage]:
-        key = (card.robot_id, card.label, supplied.cacheKey() if supplied is not None else 0, chinese)
+    def _portrait(self, card: RobotCard, supplied: QImage | None, *, chinese: bool = False,
+                  native_defaults: bool = True) -> tuple[QImage, QImage]:
+        source = supplied
+        if (source is None or source.isNull()) and native_defaults:
+            source = self.resources.avatar(card.robot_id)
+        key = (card.robot_id, card.label, source.cacheKey() if source is not None else 0, chinese)
         if key in self._portraits:
             self._portraits.move_to_end(key)
             return self._portraits[key]
-        if supplied is not None and not supplied.isNull():
+        if source is not None and not source.isNull():
             # Crop before resizing so extreme aspect ratios cannot allocate a
             # huge temporary image merely to produce a 140px square portrait.
-            edge = min(supplied.width(), supplied.height())
-            square = supplied.copy((supplied.width() - edge) // 2,
-                                   (supplied.height() - edge) // 2, edge, edge)
+            edge = min(source.width(), source.height())
+            square = source.copy((source.width() - edge) // 2,
+                                 (source.height() - edge) // 2, edge, edge)
             image = square.scaled(140, 140, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
         else:
             image = self._robot_portrait(card, chinese=chinese)
@@ -372,9 +376,9 @@ class TopMatchBarRenderer:
 
         Rasterize at the effective painter density, including HUD scale and DPR,
         so caching cannot turn high-DPI glyphs/borders into a low-res thumbnail.
-        Generic robot art denotes a role, not an invented member photograph.
+        Default abstract art is decorative, not an invented member photograph.
         """
-        portrait, gray = self._portrait(card, supplied, chinese=options.chinese)
+        portrait, gray = self._portrait(card, supplied, chinese=options.chinese, native_defaults=self._native)
         pixels = max(70, math.ceil(70 * density))
         key = (self._native, portrait.cacheKey(), card.robot_id, card.life, options.font_family,
                options.chinese, pixels)
@@ -392,14 +396,22 @@ class TopMatchBarRenderer:
             if card.life == LifeState.UNKNOWN:
                 # Unknown is not desaturated/dead. An authorized portrait stays
                 # in colour; otherwise use a clean, neutral question-mark well.
-                if supplied is not None and not supplied.isNull():
+                native_avatar = self._native and not self.resources.avatar(card.robot_id).isNull()
+                if (supplied is not None and not supplied.isNull()) or native_avatar:
                     p.drawImage(r, portrait)
                     p.fillRect(r, QColor(5, 8, 10, 65))
                 else:
                     p.fillRect(r, QColor("#172126"))
                 border = QColor("#70838e")
-                _text(p, QRectF(0, 3, 70, 51), "?",
-                      _font(options.font_family, 40, bold=True), _WHITE)
+                if native_avatar:
+                    # A decorative avatar carries no life/online evidence.
+                    # Keep UNKNOWN explicit without covering its whole pattern.
+                    p.fillRect(QRectF(47, 3, 19, 22), QColor(4, 6, 7, 190))
+                    _text(p, QRectF(47, 3, 19, 22), "?",
+                          _font(options.font_family, 17, bold=True), _WHITE)
+                else:
+                    _text(p, QRectF(0, 3, 70, 51), "?",
+                          _font(options.font_family, 40, bold=True), _WHITE)
             elif card.life == LifeState.DEAD:
                 p.setOpacity(DEAD_OPACITY)
                 p.drawImage(r, gray)
@@ -452,7 +464,9 @@ class TopMatchBarRenderer:
                 self._paint_cached_text(p, QRectF(31, 54, 37, 14), value,
                                         _font(options.font_family, min(10, 54 / max(1, len(value))), bold=True), _WHITE)
         if options.show_kills and card.kills is not None and card.kills > 0:
-            count = min(card.kills, 5)
+            # MoreKills uses the source's single flag + count, not an
+            # ever-widening row of five skulls followed by an extra caption.
+            count = 1 if card.kills > 5 else card.kills
             start = 35 - (count * 12 - 2) / 2
             for i in range(count):
                 pop = self._kill_scale(card, i, now, options.reduced_motion)
@@ -464,7 +478,7 @@ class TopMatchBarRenderer:
                 finally:
                     p.restore()
             if card.kills > 5:
-                self._paint_cached_text(p, QRectF(0, 94, 70, 12), f"×{card.kills}",
+                self._paint_cached_text(p, QRectF(0, 94, 70, 12), str(card.kills),
                                         _font(options.font_family, 9, bold=True), _WHITE)
 
     def _paint_center(self, p: QPainter, frame: MatchBarFrame,

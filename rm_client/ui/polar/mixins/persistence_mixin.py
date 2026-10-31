@@ -22,6 +22,7 @@ from ...jello_locale import chinese_enabled, ui_text
 
 # 相对导入层级：rm_client/ui/polar/mixins/ → .... = rm_client、... = rm_client.ui
 from ....config_store import ProfileSaveError, apply_registry_config, export_client_config, validate_client_config
+from ....wallpaper_profiles import DEFAULT_WALLPAPER_PROFILE
 from ....configuration.wheel import restore_wheel_profile
 from ....configuration.registry import RegistrySnapshot
 from ....configuration.quiescence import quiesce_configuration_inputs
@@ -397,13 +398,13 @@ class PersistenceMixin:
             self.toast("删除壁纸失败")
             return
         self.refresh_wallpaper_profiles()
-        self.apply_wallpaper_profile("BlackHole")
+        self.apply_wallpaper_profile(DEFAULT_WALLPAPER_PROFILE)
         count = max(1, math.ceil(len(self.startup_wallpaper.profile_names()) / 4))
         self.wallpaper_picker_page = min(self.wallpaper_picker_page, count - 1)
         self.toast("用户壁纸已删除")
 
     def reset_wallpaper_profile(self) -> None:
-        self.apply_wallpaper_profile("BlackHole")
+        self.apply_wallpaper_profile(DEFAULT_WALLPAPER_PROFILE)
         self.wallpaper_picker_page = 0
 
     def current_profile(self) -> str:

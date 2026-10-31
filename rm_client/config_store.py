@@ -11,6 +11,7 @@ from .configuration.files import FileSnapshot, FileWriteError
 from .configuration.validation import CONFIG_VERSION
 from .configuration.registry import apply_profile_modules, prepare_registry_modules
 from .configuration.wheel import mirror_wheel_payload, prepare_wheel_profile
+from .wallpaper_profiles import STARTUP_WALLPAPER_REVISION
 
 DEFAULT_PROFILE = "default"
 
@@ -207,7 +208,7 @@ def export_client_config(
         # one as the profile's startup surface, even when an older caller
         # passes a historical mode name.
         "gui_mode": "JelloSigma",
-        "startup_wallpaper_revision": 1,
+        "startup_wallpaper_revision": STARTUP_WALLPAPER_REVISION,
         "selected_category": selected_category,
         "selected_module": selected_module,
         "module_expanded": sorted(module_expanded),

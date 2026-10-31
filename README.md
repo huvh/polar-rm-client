@@ -45,18 +45,22 @@ Windows x64 原生 Esc 菜单的完整运行包已随源保存在 `rm_client/ui/
 
 击杀特效（GD656 图/音）和同济 Local 检测权重（`yolov5.xml/.bin`）**已随本仓库资源目录提供**，不是 pip 包，无需再从 GitHub 用 pip 安装。完整同济 C++ 自瞄工程见 [TongjiSuperPower/sp_vision_25](https://github.com/TongjiSuperPower/sp_vision_25)，仅在真机/UDP 外挂时另 clone 编译。详情见 `requirements.txt` 注释与 `THIRD_PARTY_NOTICES.md`。
 
-启动后会依次选择运行场景、比赛制式和机器人配置，然后进入图传/HUD 主界面。启动选择页默认使用德克萨斯视频壁纸和鼠标视差；摄像头会延迟到进入主 HUD 后才打开，避免启动页直接显示真实摄像头画面。
+启动后会依次选择运行场景、比赛制式和机器人配置，然后进入图传/HUD 主界面。启动选择页默认使用 ASCII Bad Apple 字符动画壁纸和鼠标视差；摄像头会延迟到进入主 HUD 后才打开，避免启动页直接显示真实摄像头画面。
 
 ## 启动壁纸
 
 启动页底部点击 `Wallpaper` 可以直接打开液态玻璃壁纸库，不需要先进入 ClickGUI。客户端内置以下壁纸：
 
-- `TexasMP4`：默认德克萨斯视频壁纸。
+- `ASCIIBadApple`：默认 Bad Apple 字符动画，完整无声循环；运行素材随 Git 提交，无需联网下载或安装外部播放器。
+- `BlackHole`：黑洞静态壁纸。
+- `TexasMP4`：德克萨斯视频壁纸。
 - `VendingMachine4K`：Vending Machine Girl 视频壁纸。
 - `Default3000925581Pkg`：Wallpaper Engine 场景兼容模式。
 - `ParticleGrid`：视频不可用时的交互粒子网格。
 
 壁纸库支持导入 `mp4 / webm / mov / avi / mkv / gif / png / jpg`。导入文件会复制到运行时用户数据目录的 `wallpapers/`（默认 `user_data/wallpapers/`），当前选择会随 config 自动保存；用户壁纸可以删除，内置壁纸不会被删除。
+
+更新后，全新配置和原来的黑洞默认配置使用 `ASCIIBadApple`；手动选择的其他壁纸仍保留。`StartupVisual -> Reset Wallpaper` 可恢复新默认。仓库共享默认配置与代码默认保持一致，个人运行配置仍存于 `user_data/configs/`。
 
 `StartupVisual -> Motion Quality` 控制启动页运动质量：
 

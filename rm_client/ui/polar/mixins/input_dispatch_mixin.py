@@ -26,6 +26,7 @@ from ...cs2_buy_menu import grid_enabled, grid_layout
 from ...cs2_feedback import notify_buy_hover
 from ...jello_locale import LANGUAGE_CHINESE, LANGUAGE_ENGLISH, LANGUAGE_SETTING
 from ....model import Setting
+from ....wallpaper_profiles import DEFAULT_WALLPAPER_PROFILE
 from ..primitives import InertialScroll
 from ..pointer_interaction import PointerField, PointerInteraction
 from ..hit_testing import topmost_hotspot
@@ -393,7 +394,7 @@ def _on_action_startup_open_config(self, payload: Any, point: QPointF, button: i
 def _on_action_startup_open_wallpaper(self, payload: Any, point: QPointF, button: int, rect: QRectF) -> None:
     profiles = self.startup_wallpaper.profile_names()
     visual_module = self.registry.get("StartupVisual")
-    current = self.setting_mode(visual_module, "Wallpaper Profile", "BlackHole")
+    current = self.setting_mode(visual_module, "Wallpaper Profile", DEFAULT_WALLPAPER_PROFILE)
     self.wallpaper_picker_page = profiles.index(current) // 4 if current in profiles else 0
     self.set_wallpaper_picker_visible(True)
 

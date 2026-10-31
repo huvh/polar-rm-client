@@ -71,7 +71,7 @@ class ProfileBoundaryTests(unittest.TestCase):
         before = deepcopy(candidate)
         modules = migrated_modules(candidate)
         self.assertEqual(candidate, before)
-        self.assertEqual(modules["StartupVisual"]["settings"]["Wallpaper Profile"], "BlackHole")
+        self.assertEqual(modules["StartupVisual"]["settings"]["Wallpaper Profile"], "ASCIIBadApple")
         self.assertEqual(modules["AllianceProfile"]["settings"]["Side"], "Blue")
         self.assertEqual(modules["EliminationFX"]["settings"]["Preset"], "Valorant Prime")
         self.assertEqual(modules["EliminationFX"]["settings"]["Sound Volume"], 43)

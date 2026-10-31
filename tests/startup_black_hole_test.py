@@ -1,4 +1,4 @@
-"""Black-hole default, config migration and cached CPU/GPU wallpaper contracts.
+"""Black-hole alternative, config migration and cached CPU/GPU contracts.
 
 Run: QT_QPA_PLATFORM=offscreen python tests/startup_black_hole_test.py
 No robot, network, OpenGL context, video codec or generated artwork is needed.
@@ -36,13 +36,15 @@ class BlackHoleWallpaperTests(unittest.TestCase):
     def test_default_and_reset_options(self):
         registry = build_default_registry()
         setting = registry.get('StartupVisual').get_setting('Wallpaper Profile')
-        self.assertEqual(setting.value, 'BlackHole')
-        self.assertEqual(self.manager.profile_names()[0], 'BlackHole')
+        self.assertEqual(setting.value, 'ASCIIBadApple')
+        self.assertEqual(self.manager.profile_names()[0], 'ASCIIBadApple')
         self.assertIn('BlackHole', setting.options)
         self.assertFalse(self.manager.can_remove('BlackHole'))
-        shipped = json.loads((ROOT / 'configs/default.json').read_text())
-        self.assertEqual(shipped['modules']['StartupVisual']['settings']['Wallpaper Profile'], 'BlackHole')
-        self.assertEqual(shipped['startup_wallpaper_revision'], 1)
+        shipped = export_client_config(registry, gui_mode='JelloSigma',
+                                       selected_category='System', selected_module='StartupVisual',
+                                       module_expanded=set(), old_panels={}, new_panels={}, dropdown_panels={})
+        self.assertEqual(shipped['modules']['StartupVisual']['settings']['Wallpaper Profile'], 'ASCIIBadApple')
+        self.assertEqual(shipped['startup_wallpaper_revision'], 2)
 
     def test_legacy_default_migrates_once_without_mutating_input(self):
         for old in ['TexasMP4', 'VendingMachine4K']:
@@ -51,7 +53,7 @@ class BlackHoleWallpaperTests(unittest.TestCase):
             before = deepcopy(data)
             apply_registry_config(registry, data)
             setting = registry.get('StartupVisual').get_setting('Wallpaper Profile')
-            self.assertEqual(setting.value, 'BlackHole')
+            self.assertEqual(setting.value, 'ASCIIBadApple')
             self.assertEqual(data, before)
             data['startup_wallpaper_revision'] = 1
             apply_registry_config(registry, data)
@@ -74,7 +76,7 @@ class BlackHoleWallpaperTests(unittest.TestCase):
         data = export_client_config(build_default_registry(), gui_mode='JelloSigma',
                                     selected_category='System', selected_module='StartupVisual',
                                     module_expanded=set(), old_panels={}, new_panels={}, dropdown_panels={})
-        self.assertEqual(data['startup_wallpaper_revision'], 1)
+        self.assertEqual(data['startup_wallpaper_revision'], 2)
 
     def test_still_and_thumbnail_are_cached_without_decoder(self):
         with patch.object(self.manager.video_player, 'load', side_effect=AssertionError('decoder used')):

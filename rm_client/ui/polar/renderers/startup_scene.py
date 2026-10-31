@@ -31,6 +31,7 @@ from PySide6.QtGui import (
 from ....match_modes import MATCH_MODES, MATCH_MODE_KEYS
 from ....robot_profiles import profiles_for_match, robot_id_for_alliance
 from ....scenarios import SCENARIOS
+from ....wallpaper_profiles import DEFAULT_WALLPAPER_PROFILE
 from ...animation import Easings
 from ...clickgui_gpu import ClickGuiDrawList
 from ...gpu_frame_compositor import LensMaterial
@@ -74,7 +75,7 @@ class StartupSceneMixin:
             return False
         module = self.registry.get("StartupVisual")
         mode = self.setting_mode(module, "Background Mode", "VideoParallax")
-        profile = self.setting_mode(module, "Wallpaper Profile", "BlackHole")
+        profile = self.setting_mode(module, "Wallpaper Profile", DEFAULT_WALLPAPER_PROFILE)
         if mode in ("ParticleGrid", "PkgScene") or profile in ("ParticleGrid", "Default3000925581Pkg"):
             return False
         width, height = self.width(), self.height()
@@ -299,7 +300,7 @@ class StartupSceneMixin:
     def startup_needs_high_rate(self) -> bool:
         module = self.registry.get("StartupVisual")
         mode = self.setting_mode(module, "Background Mode", "VideoParallax")
-        profile = self.setting_mode(module, "Wallpaper Profile", "BlackHole")
+        profile = self.setting_mode(module, "Wallpaper Profile", DEFAULT_WALLPAPER_PROFILE)
         if mode in ("ParticleGrid", "VideoParallax"):
             return True
         if profile not in ("ParticleGrid", "Default3000925581Pkg"):
@@ -308,7 +309,7 @@ class StartupSceneMixin:
     def draw_startup_background(self, p: QPainter, width: int, height: int) -> None:
         module = self.registry.get("StartupVisual")
         mode = self.setting_mode(module, "Background Mode", "VideoParallax")
-        profile = self.setting_mode(module, "Wallpaper Profile", "BlackHole")
+        profile = self.setting_mode(module, "Wallpaper Profile", DEFAULT_WALLPAPER_PROFILE)
         parallax = self.get_setting_number(module, "Parallax Strength", 22.0)
         zoom = self.get_setting_number(module, "Background Zoom", 1.00)
         dim = self.get_setting_number(module, "Dim Overlay", 0.28)
@@ -1110,7 +1111,7 @@ class StartupSceneMixin:
         )
 
         module = self.registry.get("StartupVisual")
-        current = self.setting_mode(module, "Wallpaper Profile", "BlackHole")
+        current = self.setting_mode(module, "Wallpaper Profile", DEFAULT_WALLPAPER_PROFILE)
         profiles = self.startup_wallpaper.profile_names()
         per_page = 4
         page_count = max(1, math.ceil(len(profiles) / per_page))

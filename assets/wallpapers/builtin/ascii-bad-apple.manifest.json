@@ -1,0 +1,40 @@
+{
+  "source_url": "https://github.com/Chion82/ASCII_bad_apple",
+  "source_commit": "e15402689a94cb6d3ea08b56bff535e14beae47a",
+  "source_file": "play.txt",
+  "source_sha256": "c1f5c8440736070454575090a38335e3c00def0aa0eed92b9bba4cde0528246f",
+  "adaptation": "Exact ASCII frames, periods replaced with spaces; offline glyph rasterization. No audio.",
+  "frame_count": 2181,
+  "fps": 10,
+  "duration_seconds": 218.1,
+  "grid": [
+    100,
+    30
+  ],
+  "cell_pixels": [
+    10,
+    20
+  ],
+  "size": [
+    1280,
+    720
+  ],
+  "font": {
+    "name": "consola.ttf",
+    "sha256": "cf00b507b3286870cc5064ebd0633c303f70b491a4af25eec2d32df413db0179",
+    "pixel_size": 18,
+    "embedded": false
+  },
+  "ffmpeg_version": "ffmpeg version 2026-01-29-git-c898ddb8fe-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "license": "No LICENSE file supplied by upstream at the pinned commit; no redistribution permission inferred.",
+  "assets": {
+    "ascii-bad-apple.mp4": {
+      "sha256": "09f21f1d50bdbc38de548cf10e5a90f1aac67d97082b7004e57bf731d787456d",
+      "bytes": 34892218
+    },
+    "ascii-bad-apple.png": {
+      "sha256": "57a2527d1c12652299e857dcf007b38b08c4cc624c68792e8b5d0179a4cb4e3c",
+      "bytes": 10809
+    }
+  }
+}

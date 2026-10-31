@@ -337,13 +337,15 @@ class MinecraftFusionTests(unittest.TestCase):
         self.assertIsNone(frame.own_base_health)
         self.assertEqual(self.owner.kill_fx.match_progress.shown_own,0)
 
-    def test_rmul_default_and_opt_out_remain_unchanged(self):
+    def test_rmul_topbar_is_enabled_in_mc_and_manual_opt_out_remains(self):
         self.owner.state.match_mode="RMUL3v3"
         self.draw()
         self.assertIsNotNone(self.owner._last_minecraft_hud_layout)
-        self.assertIsNone(self.controller.last_layout)
-        self.assertFalse(self.controller.owns_progress())
-        self.assertTrue(self.owner.kill_fx.draw.call_args.kwargs["element_toggles"]["match_progress"])
+        self.assertIsNotNone(self.controller.last_layout)
+        self.assertEqual(len(self.controller.feed.snapshot(10).left.cards), 3)
+        self.assertIsNone(self.controller.last_progress_bounds)
+        self.assertTrue(self.controller.owns_progress())
+        self.assertFalse(self.owner.kill_fx.draw.call_args.kwargs["element_toggles"]["match_progress"])
         self.owner.state.match_mode="RMUC7v7"
         self.owner.registry.get("TopMatchBar").enabled=False
         self.draw()

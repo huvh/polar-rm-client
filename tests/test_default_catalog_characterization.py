@@ -83,6 +83,16 @@ def annual_expected_defaults(frozen):
         'max_value': None, 'step': 1.0, 'options': ['2026', '2027'], 'unit': '',
         'description': '比赛规则赛季，与裁判协议版本独立。2027未审协议不能沿用2026上行。',
     })
+    # Top bar now covers 3v3, 7v7 and the 2027 infantry challenge by default.
+    topbar = next(module for module in result if module['name'] == 'TopMatchBar')
+    scope = next(setting for setting in topbar['settings'] if setting['name'] == 'Match Scope')
+    scope.update(value='All Match Modes', options=['All Match Modes'])
+    startup = next(module for module in result if module['name'] == 'StartupVisual')
+    wallpaper = next(setting for setting in startup['settings'] if setting['name'] == 'Wallpaper Profile')
+    wallpaper.update(value='ASCIIBadApple', options=[
+        'ASCIIBadApple', 'BlackHole', 'TexasMP4', 'VendingMachine4K', 'Default3000925581Pkg', 'ParticleGrid'])
+    reset = next(setting for setting in startup['settings'] if setting['name'] == 'Reset Wallpaper')
+    reset['description'] = '恢复默认 Bad Apple ASCII 字符动画壁纸。'
     return result
 
 
@@ -144,6 +154,18 @@ class DefaultCatalogCharacterizationTests(unittest.TestCase):
         for expected, observed in zip(self.baseline["modules"], actual):
             with self.subTest(module=expected["name"]):
                 self.assertEqual(canonical_defaults(observed), canonical_defaults(expected))
+
+    def test_topbar_defaults_change_only_the_reviewed_match_scope(self):
+        registry, _ = self.build()
+        actual = next(module for module in snapshot(registry) if module["name"] == "TopMatchBar")
+        expected = next(module for module in self.baseline["modules"] if module["name"] == "TopMatchBar")
+        self.assertEqual(canonical_defaults(actual), canonical_defaults(expected))
+
+    def test_startup_defaults_change_only_the_reviewed_wallpaper(self):
+        registry, _ = self.build()
+        actual = next(module for module in snapshot(registry) if module["name"] == "StartupVisual")
+        expected = next(module for module in self.baseline["modules"] if module["name"] == "StartupVisual")
+        self.assertEqual(canonical_defaults(actual), canonical_defaults(expected))
 
     def test_default_comparison_distinguishes_equal_python_scalar_types(self):
         values = ({"value": True}, {"value": 1}, {"value": 1.0})

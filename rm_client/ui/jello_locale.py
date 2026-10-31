@@ -449,6 +449,7 @@ OPTION_ZH.update({
     "Automatic": "自动", "AUTO": "自动", "Backspace": "退格", "Balanced": "均衡",
     "Balanced30": "均衡 30 帧", "BarOnly": "仅状态条", "Battlefield 1": "战地 1",
     "Battlefield 5": "战地 5", "Battlefield 6": "战地 6", "BlackHole": "黑洞",
+    "ASCIIBadApple": "Bad Apple 字符动画",
     "Blue": "蓝方", "Both": "两者", "Burst": "爆发", "CCW": "逆时针", "CW": "顺时针",
     "CT Blue": "CT 蓝色", "CampusSimulation": "校内模拟", "Card": "卡片", "Center": "居中",
     "Circle": "圆形", "Classic": "经典", "Clear": "清除", "ClickGUI": "配置界面",

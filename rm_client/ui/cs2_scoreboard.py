@@ -125,7 +125,9 @@ class Cs2ScoreboardRenderer:
         self._lives, self._changes = {}, {}
         self.sort_key = 'damage'
         self._row_positions = {}
+        self._row_targets = {}
         self._sort_transition = None
+        self._sort_request = None
         self._order = None
         self.last_layout = None
         self._stats, self._stat_changes = {}, {}
@@ -354,8 +356,8 @@ class Cs2ScoreboardRenderer:
         for key, width in COLUMNS:
             if x <= local.x() < x+width and key in ('name','kills','deaths','assists','health','damage','money'):
                 if self.sort_key != key:
+                    self._sort_request = (now, self._positions_at(now))
                     self.sort_key = key
-                    self._sort_transition = (now, dict(self._row_positions))
                 return
             x += width
 
@@ -444,7 +446,9 @@ class Cs2ScoreboardRenderer:
             self._lives.clear()
             self._changes.clear()
             self._row_positions.clear()
+            self._row_targets.clear()
             self._sort_transition = None
+            self._sort_request = None
             self._order = None
             self._stats.clear()
             self._stat_changes.clear()
@@ -452,28 +456,30 @@ class Cs2ScoreboardRenderer:
         p.translate(layout.bounds.topLeft())
         order = tuple(tuple(c.robot_id for c in self.sorted_cards(t)) for t in ordered_teams(frame))
         if self._order is not None and self._order != order:
-            self._sort_transition = (now, dict(self._row_positions))
+            # Sample the previous curve at the actual interruption time, not
+            # at the last painted frame (which depends on 30/60/144 Hz).
+            self._sort_transition = self._sort_request or (now, self._positions_at(now))
         self._order = order
+        self._sort_request = None
+        self._row_targets = {card.robot_id: layout.team_y(index)+row*26+1
+                             for index, team in enumerate(ordered_teams(frame))
+                             for row, card in enumerate(self.sorted_cards(team))}
+        self._row_positions = self._positions_at(now)
         for index, team in enumerate(ordered_teams(frame)):
             tint = BLUE if team.alliance == 'Blue' else GOLD
             for row, card in enumerate(self.sorted_cards(team)):
-                y = layout.team_y(index) + row*26+1
-                if self._sort_transition is not None:
-                    started, positions = self._sort_transition
-                    y = positions.get(card.robot_id, y)+(y-positions.get(card.robot_id, y))*css_ease_in_out(
-                        (now-started)/CELL_TRANSITION_SECONDS)
-                self._row_positions[card.robot_id] = y
+                y = self._row_positions[card.robot_id]
                 old = self._lives.get(card.robot_id, LifeState.UNKNOWN)
                 if old != card.life:
                     self._lives[card.robot_id] = card.life
                     if old != LifeState.UNKNOWN and card.life != LifeState.UNKNOWN:
-                        self._changes[card.robot_id] = (now, old)
+                        self._changes[card.robot_id] = (now, self._dead_amount(card.robot_id, old, now))
                     else:
                         self._changes.pop(card.robot_id, None)
                 image = self._row_image(card, tint, chinese, layout.scale, density, dpi)
                 change = self._changes.get(card.robot_id)
                 if change is not None:
-                    started, previous_life = change
+                    started, _previous_amount = change
                     elapsed = max(0., now - started)
                     if elapsed >= CELL_TRANSITION_SECONDS:
                         self._changes.pop(card.robot_id, None)
@@ -481,18 +487,20 @@ class Cs2ScoreboardRenderer:
                         # Animate the SOURCE wash/color, not a white flash over
                         # the whole table. Both textures use CURRENT values;
                         # health/kill/unknown data never lags the observation.
-                        before = self._row_image(replace(card, life=previous_life), tint, chinese,
+                        before = self._row_image(replace(card, life=LifeState.ALIVE), tint, chinese,
                                                  layout.scale, density, dpi)
+                        after = self._row_image(replace(card, life=LifeState.DEAD), tint, chinese,
+                                                layout.scale, density, dpi)
                         blend = QImage(image.size(), image.format())
                         blend.setDevicePixelRatio(density)
                         blend.fill(Qt.transparent)
                         painter = QPainter(blend)
-                        amount = css_ease_out(elapsed / CELL_TRANSITION_SECONDS)
+                        amount = self._dead_amount(card.robot_id, card.life, now)
                         painter.setOpacity(1 - amount)
                         painter.drawImage(QPointF(), before)
                         painter.setCompositionMode(QPainter.CompositionMode_Plus)
                         painter.setOpacity(amount)
-                        painter.drawImage(QPointF(), image)
+                        painter.drawImage(QPointF(), after)
                         painter.end()
                         image = blend
                 p.drawImage(QPointF(TABLE_X * layout.scale, y * layout.scale), image)
@@ -500,6 +508,22 @@ class Cs2ScoreboardRenderer:
         if self._sort_transition is not None and now-self._sort_transition[0] >= CELL_TRANSITION_SECONDS:
             self._sort_transition = None
         p.restore()
+
+    def _positions_at(self, now):
+        if self._sort_transition is None:
+            return dict(self._row_targets)
+        started, positions = self._sort_transition
+        amount = css_ease_in_out((now-started)/CELL_TRANSITION_SECONDS)
+        return {robot: positions.get(robot, target)+(target-positions.get(robot, target))*amount
+                for robot, target in self._row_targets.items()}
+
+    def _dead_amount(self, robot, life, now):
+        target = float(life == LifeState.DEAD)
+        change = self._changes.get(robot)
+        if change is None:
+            return target
+        started, initial = change
+        return initial+(target-initial)*css_ease_out((now-started)/CELL_TRANSITION_SECONDS)
 
     def _paint_stat_pulses(self, p, card, y, scale, density, dpi, now):
         x = TABLE_X

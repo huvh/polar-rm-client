@@ -761,6 +761,9 @@ class VideoBackendMixin:
             return
         if event.source not in ("vision", "preview") and evidence == "Vision Only":
             return
+        top_bar = getattr(self, 'top_match_bar', None)
+        if top_bar is not None:
+            top_bar.record_combat_event(event, now=time.perf_counter())
         if event.kind == "elimination":
             if event.source == "vision":
                 self.state.visual_kill_count += 1

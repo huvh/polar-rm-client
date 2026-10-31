@@ -261,16 +261,16 @@ class RmCompositionTests(ControllerIntegrationTests):
         self.assertEqual(progress.shown_own, 0)
         self.assertEqual(progress.shown_enemy, 0)
 
-    def test_default_rmuc_scope_leaves_rmul_header_and_progress_ownership_alone(self):
+    def test_legacy_scope_no_longer_hides_rmul_or_adds_rmuc_base_progress(self):
         module = self.registry.get("TopMatchBar")
         module.get_setting("Match Scope").value = "RMUC Only"
         self.state.match_mode = "RMUL3v3"
-        self.assertFalse(self.controller.enabled())
-        self.assertFalse(self.controller.owns_progress())
+        self.assertTrue(self.controller.enabled())
+        self.assertTrue(self.controller.owns_progress())
         self.paint()
-        self.assertIsNone(self.controller.last_layout)
+        self.assertIsNotNone(self.controller.last_layout)
         self.assertIsNone(self.controller.last_progress_bounds)
-        self.assertIsNone(self.controller.feed)
+        self.assertEqual(len(self.controller.feed.snapshot(10).left.cards), 3)
         self.state.match_mode = "RMUC7v7"
         self.assertTrue(self.controller.enabled())
         self.paint()
